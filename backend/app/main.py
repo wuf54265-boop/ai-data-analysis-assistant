@@ -29,9 +29,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 
+# CORS：用正则放行所有 *.vercel.app（Vercel 生产/预览部署，子域哈希每次都变）
+# + 本地开发，彻底免去反复改 Railway 环境变量的麻烦。
+# 注意：allow_credentials=True 时不能用 allow_origins=["*"]，但 allow_origin_regex 可以。
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origin_regex=settings.cors_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

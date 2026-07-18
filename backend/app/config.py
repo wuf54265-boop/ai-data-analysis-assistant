@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     #   CORS_ORIGINS=https://xxx.vercel.app,http://localhost:3000
     cors_origins: Any = ["http://localhost:3000"]
 
+    # CORS 正则白名单：放行所有 Vercel 预览/生产域名（子域哈希每次部署都变）
+    # + 本地开发。解决反复手动改 Railway CORS_ORIGINS 的问题（见 main.py）。
+    cors_origin_regex: str = r"https://[a-z0-9-]+\.vercel\.app$|^http://localhost:3000$"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _parse_cors_origins(cls, v):
