@@ -2,8 +2,5 @@
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "outputDirectory": ".next",
-  "env": {
-    "NEXT_PUBLIC_API_BASE": "https://your-railway-app.up.railway.app/api/v1"
-  }
+  "outputDirectory": ".next"
 }
