@@ -30,7 +30,7 @@ class AnomalyRequest(BaseModel):
 class AnomalyPoint(BaseModel):
     column: str
     index: int
-    value: float
+    value: float | None = None
     score: float | None = None
 
 

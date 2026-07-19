@@ -6,8 +6,24 @@
 """
 from __future__ import annotations
 
+import math
 import numpy as np
 import pandas as pd
+
+
+def _safe_float(x) -> float | None:
+    """把可能含 NaN/Inf 的值转成 JSON 安全的 float；非有限值返回 None。
+
+    背景：FastAPI/Starlette 序列化响应时，NaN/Inf 不是合法 JSON，
+    会抛 `ValueError: Out of range float values are not JSON compliant`。
+    isolation_forest 的异常点 value 本就是 NaN，iqr/zscore 在 IQR==0 或
+    std==0 时也会算出 Inf，统一在此拦截为 None（即 JSON 的 null）。
+    """
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
 
 from app.core.stats_lib.anomaly import (
     iqr,
@@ -180,11 +196,11 @@ def detect_anomalies(df: pd.DataFrame, body: AnomalyRequest) -> AnomalyData:
                 idx = int(idx)
                 value = float(df[col].iloc[idx])
                 if value < lower:
-                    score = (lower - value) / iqr_val if iqr_val > 0 else float("inf")
+                    raw = (lower - value) / iqr_val if iqr_val > 0 else float("inf")
                 else:
-                    score = (value - upper) / iqr_val if iqr_val > 0 else float("inf")
+                    raw = (value - upper) / iqr_val if iqr_val > 0 else float("inf")
                 anomalies.append(
-                    AnomalyPoint(column=col, index=idx, value=value, score=float(score))
+                    AnomalyPoint(column=col, index=idx, value=value, score=_safe_float(raw))
                 )
 
     elif method == "zscore":
@@ -199,7 +215,7 @@ def detect_anomalies(df: pd.DataFrame, body: AnomalyRequest) -> AnomalyData:
                 value = float(df[col].iloc[idx])
                 anomalies.append(
                     AnomalyPoint(
-                        column=col, index=idx, value=value, score=float(abs(z[idx]))
+                        column=col, index=idx, value=value, score=_safe_float(abs(z[idx]))
                     )
                 )
 
@@ -220,8 +236,8 @@ def detect_anomalies(df: pd.DataFrame, body: AnomalyRequest) -> AnomalyData:
                     AnomalyPoint(
                         column=col_label,
                         index=int(idx),
-                        value=float("nan"),
-                        score=float(scores[pos]),
+                        value=None,
+                        score=_safe_float(scores[pos]),
                     )
                 )
 

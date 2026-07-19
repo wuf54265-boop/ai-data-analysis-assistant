@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.routers import (
     cleaning,
+    contact,
     datasets,
     insight,
     modeling,
@@ -41,7 +42,7 @@ app.add_middleware(
 )
 
 # 路由装配：所有端点挂在 /api/v1 下
-for router in (datasets, profiling, cleaning, stats, modeling, templates, insight, viz):
+for router in (datasets, profiling, cleaning, stats, modeling, templates, insight, viz, contact):
     app.include_router(router.router, prefix=settings.api_v1_prefix)
 
 

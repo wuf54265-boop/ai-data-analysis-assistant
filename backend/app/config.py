@@ -54,6 +54,13 @@ class Settings(BaseSettings):
     # 采样（超大文件）
     sample_rows: int = 50000
 
+    # ── 联系表单 SMTP（QQ 邮箱）──
+    smtp_host: str = "smtp.qq.com"
+    smtp_port: int = 465
+    smtp_username: str = ""       # 发件邮箱地址，如 wuboya0521@foxmail.com
+    smtp_password: str = ""       # QQ 邮箱 SMTP 授权码（非登录密码）
+    contact_recipient: str = ""   # 接收联系表单通知的邮箱，默认同 smtp_username
+
 
 @lru_cache
 def get_settings() -> Settings:
